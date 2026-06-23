@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily News Hub</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Main CSS -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="dark-mode">
+
+<!-- =========================
+API KEY MODAL
+========================= -->
+<div class="modal-overlay" id="apiKeyModal">
+    <div class="api-modal glass-card">
+        <div class="modal-header">
+            <h2><i class="fas fa-key"></i> NewsAPI Setup</h2>
+        </div>
+
+        <div class="modal-body">
+            <p>Enter your NewsAPI key to access live news.</p>
+
+            <input
+                type="text"
+                id="apiKeyInput"
+                class="api-input"
+                placeholder="Enter your NewsAPI key">
+
+            <a
+                href="https://newsapi.org/register"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="api-link">
+                Get Free API Key
+            </a>
+
+            <button id="saveApiKeyBtn" class="btn btn-primary">
+                Save API Key
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================
+NAVBAR
+========================= -->
+<header class="navbar glass-navbar">
+
+    <div class="logo">
+        <i class="fas fa-newspaper"></i>
+        <span>Daily News Hub</span>
+    </div>
+
+    <nav class="category-nav">
+
+        <button class="category-pill active" data-category="general">
+            General
+        </button>
+
+        <button class="category-pill" data-category="technology">
+            Technology
+        </button>
+
+        <button class="category-pill" data-category="business">
+            Business
+        </button>
+
+        <button class="category-pill" data-category="sports">
+            Sports
+        </button>
+
+        <button class="category-pill" data-category="health">
+            Health
+        </button>
+
+        <button class="category-pill" data-category="entertainment">
+            Entertainment
+        </button>
+
+        <button class="category-pill" data-category="science">
+            Science
+        </button>
+
+    </nav>
+
+    <div class="nav-actions">
+
+        <button id="searchToggleBtn" class="icon-btn">
+            <i class="fas fa-search"></i>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn">
+            <i class="fas fa-moon"></i>
+        </button>
+
+        <select id="countrySelector" class="country-selector">
+            <option value="us">🇺🇸 USA</option>
+            <option value="gb">🇬🇧 UK</option>
+            <option value="pk">🇵🇰 Pakistan</option>
+            <option value="in">🇮🇳 India</option>
+            <option value="au">🇦🇺 Australia</option>
+            <option value="ca">🇨🇦 Canada</option>
+            <option value="de">🇩🇪 Germany</option>
+            <option value="fr">🇫🇷 France</option>
+            <option value="sa">🇸🇦 Saudi Arabia</option>
+            <option value="ae">🇦🇪 UAE</option>
+            <option value="ng">🇳🇬 Nigeria</option>
+            <option value="za">🇿🇦 South Africa</option>
+        </select>
+
+    </div>
+
+</header>
+
+<!-- =========================
+SEARCH BAR
+========================= -->
+<section id="searchPanel" class="search-panel">
+
+    <div class="search-container">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search news, topics, keywords...">
+
+        <button id="searchBtn" class="btn btn-primary">
+            <i class="fas fa-search"></i>
+        </button>
+
+        <button id="clearSearchBtn" class="btn btn-secondary">
+            Clear
+        </button>
+
+    </div>
+
+    <div class="search-options">
+
+        <div class="search-group">
+            <label>Sort By</label>
+
+            <label>
+                <input type="radio" name="sortBy" value="relevancy" checked>
+                Relevancy
+            </label>
+
+            <label>
+                <input type="radio" name="sortBy" value="popularity">
+                Popularity
+            </label>
+
+            <label>
+                <input type="radio" name="sortBy" value="publishedAt">
+                Latest
+            </label>
+        </div>
+
+        <div class="search-group">
+
+            <label>Date Filter</label>
+
+            <select id="dateFilter">
+                <option value="24h">Last 24h</option>
+                <option value="week">Last Week</option>
+                <option value="month">Last Month</option>
+                <option value="custom">Custom Range</option>
+            </select>
+
+        </div>
+
+        <button id="closeSearchBtn" class="btn btn-danger">
+            Close
+        </button>
+
+    </div>
+
+</section>
+
+<!-- =========================
+HERO SECTION
+========================= -->
+<section id="heroSection">
+
+    <div id="heroSlider" class="hero-slider">
+
+        <div class="hero-skeleton"></div>
+
+    </div>
+
+    <div id="heroDots" class="hero-dots"></div>
+
+</section>
+
+<!-- =========================
+BREAKING NEWS
+========================= -->
+<section class="breaking-news">
+
+    <div class="breaking-label">
+        🔴 BREAKING NEWS
+    </div>
+
+    <div id="breakingTicker" class="ticker-wrapper">
+        Loading headlines...
+    </div>
+
+</section>
+
+<!-- =========================
+CATEGORY HEADER
+========================= -->
+<section id="categoryHeader" class="category-header">
+    <h2>General News</h2>
+    <p>Latest breaking stories and top headlines.</p>
+</section>
+
+<!-- =========================
+MAIN CONTENT
+========================= -->
+<main class="main-layout">
+
+    <!-- LEFT -->
+    <section class="news-content">
+
+        <div class="top-controls">
+
+            <div class="view-toggle">
+
+                <button id="gridViewBtn" class="view-btn active">
+                    <i class="fas fa-th-large"></i>
+                </button>
+
+                <button id="listViewBtn" class="view-btn">
+                    <i class="fas fa-list"></i>
+                </button>
+
+            </div>
+
+            <div class="results-info">
+                <span id="resultsCount">
+                    Showing 0 results
+                </span>
+            </div>
+
+            <div class="filters">
+
+                <select id="sortSelector">
+                    <option value="latest">Latest</option>
+                    <option value="popular">Popular</option>
+                    <option value="relevant">Relevant</option>
+                </select>
+
+                <select id="sourceFilter">
+                    <option value="">All Sources</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <div id="searchResultsHeader"></div>
+
+        <div id="newsGrid" class="news-grid">
+
+            <!-- Articles -->
+
+        </div>
+
+        <div class="load-more-wrapper">
+            <button id="loadMoreBtn" class="btn btn-primary">
+                Load More News
+            </button>
+        </div>
+
+    </section>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- Trending -->
+        <div class="sidebar-panel glass-card">
+
+            <h3>🔥 Trending</h3>
+
+            <div id="trendingContainer"></div>
+
+        </div>
+
+        <!-- Sources -->
+        <div class="sidebar-panel glass-card">
+
+            <h3>📰 Top Sources</h3>
+
+            <div id="topSourcesContainer"></div>
+
+        </div>
+
+        <!-- Countries -->
+        <div class="sidebar-panel glass-card">
+
+            <h3>🌍 By Country</h3>
+
+            <div id="countryGrid" class="country-grid"></div>
+
+        </div>
+
+        <!-- Bookmarks -->
+        <div class="sidebar-panel glass-card">
+
+            <h3>🔖 Saved Articles</h3>
+
+            <div id="bookmarksContainer"></div>
+
+            <button id="clearBookmarksBtn" class="btn btn-danger">
+                Clear All Bookmarks
+            </button>
+
+        </div>
+
+    </aside>
+
+</main>
+
+<!-- =========================
+BOOKMARKS PAGE
+========================= -->
+<section id="bookmarksPage" class="bookmarks-page hidden">
+
+    <div class="page-header">
+
+        <h2>Saved Articles</h2>
+
+        <div class="bookmark-actions">
+
+            <select id="bookmarkSort">
+                <option value="recent">
+                    Recently Saved
+                </option>
+
+                <option value="title">
+                    Title
+                </option>
+
+                <option value="source">
+                    Source
+                </option>
+            </select>
+
+            <button id="exportBookmarksBtn" class="btn btn-primary">
+                Export Bookmarks
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="bookmarksGrid" class="news-grid"></div>
+
+</section>
+
+<!-- =========================
+ARTICLE MODAL
+========================= -->
+<div id="articleModal" class="modal-overlay">
+
+    <div class="article-modal glass-card">
+
+        <button id="closeArticleModal" class="close-modal">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <div id="articleModalContent"></div>
+
+    </div>
+
+</div>
+
+<!-- =========================
+TOASTS
+========================= -->
+<div id="toastContainer"></div>
+
+<!-- =========================
+BACK TO TOP
+========================= -->
+<button id="backToTopBtn">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- =========================
+FOOTER
+========================= -->
+<footer class="footer">
+
+    <p>
+        © 2026 Daily News Hub
+    </p>
+
+    <button id="changeApiKeyBtn" class="footer-link">
+        Change API Key
+    </button>
+
+</footer>
+
+<!-- =========================
+JQUERY
+========================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<!-- MOMENT JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+
+<!-- JS FILES -->
+<script src="js/utils.js"></script>
+<script src="js/api.js"></script>
+<script src="js/news.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
